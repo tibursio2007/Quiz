@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz futbolero</title>
+<meta name="claude:search" content="Trivia de fútbol en español con categorías de mundiales, Champions, jugadores y clubes. Partidas con cronómetro, vidas, comodines, niveles y récord, en colores de estadio para celular.">
+<style>
+:root{--c:#12a150}
+body{margin:0;min-height:100vh;color:#fff;font:17px/1.4 system-ui,sans-serif;background:linear-gradient(160deg,#2a0a5e,#0b3d91 45%,#0b7a3b);background-attachment:fixed}
+main{max-width:480px;margin:auto;padding:16px}
+h1{text-align:center;font-style:italic;text-transform:uppercase;margin:8px 0 14px;color:#ffe066;text-shadow:0 3px 0 #b3540a,0 0 18px #ffb300}
+h2{margin:12px 0}
+.centro{text-align:center}
+.balon{font-size:80px;text-align:center;animation:salto 1s ease-in-out infinite alternate}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{display:block;width:100%;margin:10px 0;padding:14px;font:700 17px system-ui;color:#fff;border:0;border-radius:16px;background:#ffffff22;box-shadow:0 5px 0 #0006;text-align:left}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #0006}
+.cat{margin:0;text-align:center;padding:18px 8px;font-size:16px}
+.cat b{display:block;font-size:40px}
+.op0{background:#e8403a}.op1{background:#1e6fe0}.op2{background:#d98a00}.op3{background:#8b3fd6}
+button.ok{background:#12a150;outline:4px solid #fff}
+button.no{background:#4a1010;animation:temblor .3s 2}
+button:disabled:not(.ok):not(.no){opacity:.4}
+.go{background:linear-gradient(#ffe27a,#f5a300);color:#2a1500;text-align:center;text-transform:uppercase}
+.caja{background:#0007;border-radius:18px;padding:14px;margin:10px 0}
+.etq{display:inline-block;background:var(--c);border-radius:99px;padding:4px 14px;font-weight:700}
+.barra{height:12px;border-radius:9px;background:#fff3;overflow:hidden}
+.barra i{display:block;height:100%;background:#35e07a}
+.conf{position:fixed;top:-20px;font-size:22px;pointer-events:none;animation:cae 1.8s linear forwards}
+@keyframes salto{to{transform:translateY(-14px)}}
+@keyframes temblor{33%{transform:translateX(-8px)}66%{transform:translateX(8px)}}
+@keyframes cae{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>⚽ Quiz futbolero</h1>
+<div id="app"></div>
+</main>
+<script>
+// Cada línea: pregunta|correcta|mala|mala|mala
+const CATS=[
+{n:'Mundiales',i:'🏆',c:'#d98a00',q:`¿Qué país ganó el primer Mundial, en 1930?|Uruguay|Brasil|Argentina|Italia
+¿Quién ganó el Mundial de 1950 en el «Maracanazo»?|Uruguay|Brasil|España|Suecia
+¿Quién ganó el Mundial de 1966?|Inglaterra|Alemania|Portugal|Brasil
+¿Quién ganó el Mundial de 1998?|Francia|Brasil|Italia|Croacia
+¿Quién ganó el Mundial de 2002?|Brasil|Alemania|Turquía|Corea del Sur
+¿Quién ganó el Mundial de 2006?|Italia|Francia|Alemania|Portugal
+¿Quién ganó el Mundial de 2010?|España|Países Bajos|Alemania|Uruguay
+¿Quién ganó el Mundial de 2018?|Francia|Croacia|Bélgica|Argentina
+¿Quién ganó el Mundial de Catar 2022?|Argentina|Francia|Croacia|Marruecos
+¿Qué selección tiene más Mundiales masculinos?|Brasil|Alemania|Italia|Argentina
+¿Dónde se jugó el Mundial de 1986?|México|Argentina|España|Italia
+¿Quién marcó el gol de la final de 2010?|Iniesta|Villa|Xavi|Fernando Torres
+¿Quién marcó el gol de la final de 2014?|Mario Götze|Thomas Müller|Miroslav Klose|Toni Kroos
+¿Qué país fue el primer africano en una semifinal?|Marruecos|Camerún|Ghana|Senegal`},
+{n:'Champions',i:'⭐',c:'#1e6fe0',q:`¿Qué club tiene más Champions League?|Real Madrid|AC Milan|Liverpool|Barcelona
+¿Quién ganó la final de Estambul 2005?|Liverpool|AC Milan|Chelsea|Juventus
+¿Quién ganó la Champions en 2004?|Porto|Mónaco|Arsenal|Valencia
+¿Quién ganó la Champions en 2010?|Inter de Milán|Bayern Múnich|Barcelona|Manchester United
+¿Quién ganó la Champions en 2012?|Chelsea|Bayern Múnich|Barcelona|Real Madrid
+¿Quién ganó la Champions en 2015?|Barcelona|Juventus|Real Madrid|Atlético de Madrid
+¿Quién ganó la Champions en 2019?|Liverpool|Tottenham|Ajax|Barcelona
+¿Quién ganó la Champions en 2020?|Bayern Múnich|PSG|Liverpool|Lyon
+¿Quién ganó la Champions en 2021?|Chelsea|Manchester City|PSG|Real Madrid
+¿Quién ganó su primera Champions en 2023?|Manchester City|Inter de Milán|PSG|Arsenal
+¿Quién ganó la Champions en 2025?|PSG|Inter de Milán|Arsenal|Barcelona`},
+{n:'Jugadores',i:'🕵️',c:'#8b3fd6',q:`Argentino, zurdo, leyenda del Barcelona, fue al Inter Miami.|Messi|Di María|Agüero|Dybala
+Brasileño, «O Rei», ganó tres Mundiales.|Pelé|Ronaldinho|Romário|Zico
+Argentino, famoso por «La mano de Dios».|Maradona|Kempes|Valdano|Batistuta
+Egipcio, leyenda del Liverpool.|Salah|Mané|Mahrez|Hakimi
+Croata, Balón de Oro 2018.|Modrić|Rakitić|Kovačić|Perišić
+Francés, dio un cabezazo en la final de 2006.|Zidane|Henry|Vieira|Ribéry
+Goleador polaco que brilló en el Bayern.|Lewandowski|Haaland|Müller|Milik
+Portugués, famoso por su «¡Siuuu!».|Cristiano Ronaldo|Figo|Nani|João Félix
+Noruego, delantero del Manchester City.|Haaland|Ødegaard|Sørloth|Isak
+Panameño que marcó el primer gol en un Mundial.|Felipe Baloy|Blas Pérez|Román Torres|Gabriel Torres
+Portero italiano, campeón del mundo en 2006.|Buffon|Donnarumma|Casillas|Neuer`},
+{n:'Clubes y reglas',i:'🏟️',c:'#e8403a',q:`¿De qué club es el estadio Anfield?|Liverpool|Everton|Arsenal|Chelsea
+¿De qué club es Old Trafford?|Manchester United|Manchester City|Newcastle|Leeds
+¿De qué club es el Santiago Bernabéu?|Real Madrid|Atlético de Madrid|Sevilla|Valencia
+¿De qué club es La Bombonera?|Boca Juniors|River Plate|Racing|Peñarol
+¿Qué club usa el apodo «La Vieja Señora»?|Juventus|Inter de Milán|Roma|Napoli
+¿Qué estadio de Panamá lleva el nombre de un futbolista?|Rommel Fernández|Rod Carew|Rommel Gutiérrez|Roberto Durán
+¿Cuántos jugadores por equipo hay en la cancha?|11|10|12|9
+¿A cuántos metros se cobra un penal, aproximadamente?|11|9|12|16
+¿Cuánto dura un partido, sin contar el añadido?|90 minutos|80 minutos|100 minutos|120 minutos
+¿Qué tarjeta expulsa directamente a un jugador?|Roja|Amarilla|Azul|Verde`}];
+CATS.forEach(k=>k.q=k.q.split('\n').map(l=>[...l.split('|'),k]));
+const app=document.getElementById('app');
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function el(t,x,c,p=app){const e=document.createElement(t);e.textContent=x;if(c)e.className=c;p.append(e);return e}
+let order,n,pts,vidas,racha,comodin,pausa,timer,modo,record={};
+try{record=JSON.parse(localStorage.getItem('records'))||{}}catch(e){}
+const nivel=p=>p>=300?'Leyenda 👑':p>=180?'Crack 🔥':p>=80?'Titular 💪':'Canterano 🌱';
+function confeti(){for(let i=0;i<24;i++){const s=el('span',['🎉','⭐','⚽','🟡','🔵'][i%5],'conf',document.body);s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.4+'s';setTimeout(()=>s.remove(),2400)}}
+function inicio(){
+clearInterval(timer);app.textContent='';
+el('div','🏆','balon');
+el('h2','Elige tu categoría','centro');
+const g=el('div','','grid');
+[...CATS,{n:'Todo mezclado',i:'🎲',c:'#12a150',q:CATS.flatMap(k=>k.q)}].forEach(k=>{
+const b=el('button','','cat',g);b.style.background=k.c;el('b',k.i,'',b);b.append(k.n);el('small',`Récord: ${record[k.n]||0}`,'',b).style.display='block';
+b.onclick=()=>start(k)});
+el('p','❤️ 5 vidas · ⏱️ 12 segundos · Las rachas dan puntos extra','centro')}
+function start(k){modo=k;order=mix([...k.q]);n=0;pts=0;vidas=5;racha=0;comodin={mitad:1,tiempo:1};show()}
+function final(){
+app.textContent='';
+const nuevo=pts>(record[modo.n]||0);
+if(nuevo){record[modo.n]=pts;try{localStorage.setItem('records',JSON.stringify(record))}catch(e){}confeti()}
+el('div',vidas?'🏆':'🥅','balon');
+const c=el('div','','caja centro');
+el('h2',`${pts} puntos`,'',c);el('p',`Nivel: ${nivel(pts)}`,'',c);el('p',nuevo?'¡Nuevo récord! 🎉':`Tu récord: ${record[modo.n]||0}`,'',c);
+el('button','Jugar otra vez','go').onclick=()=>start(modo);
+el('button','Cambiar categoría','centro').onclick=inicio}
+function show(){
+clearInterval(timer);app.textContent='';
+if(!vidas||n==order.length)return final();
+const [q,good,b1,b2,b3,cat]=order[n];
+el('div',`${'❤️'.repeat(vidas)}  ⭐ ${pts}  🔥 ${racha}`,'caja centro');
+el('span',`${cat.i} ${cat.n} · ${n+1}/${order.length}`,'etq').style.background=cat.c;
+el('h2',q);
+const barra=el('div','','barra'),linea=el('i','','',barra);
+let resta=12000,antes=Date.now(),done=false;
+function answer(b){
+if(done)return;done=true;clearInterval(timer);ayudas.remove();
+bs.forEach(x=>{x.disabled=true;if(x.textContent==good)x.classList.add('ok')});
+let msg;
+if(b&&b.textContent==good){racha++;const g=10+Math.min(racha-1,5)*2;pts+=g;msg=`¡GOOOL! +${g} ⚽`;if(racha%3==0)confeti()}
+else{vidas--;racha=0;if(b)b.classList.add('no');msg=b?'¡Al palo! 😖':'¡Se acabó el tiempo! ⏱️'}
+el('h2',msg,'centro');
+el('button',vidas&&n+1<order.length?'Siguiente':'Ver resultado','go').onclick=()=>{n++;show()}}
+const bs=mix([good,b1,b2,b3]).map((o,i)=>{const b=el('button',o,'op'+i);b.onclick=()=>answer(b);return b});
+const ayudas=el('div','','grid');
+const h1=el('button','✂️ 50/50','centro',ayudas),h2=el('button','🧊 +8 seg','centro',ayudas);
+h1.disabled=!comodin.mitad;h2.disabled=!comodin.tiempo;
+h1.onclick=()=>{comodin.mitad=0;h1.disabled=true;mix(bs.filter(x=>x.textContent!=good)).slice(0,2).forEach(x=>x.disabled=true)};
+h2.onclick=()=>{comodin.tiempo=0;h2.disabled=true;resta+=8000};
+timer=setInterval(()=>{const t=Date.now();resta-=t-antes;antes=t;
+if(resta<=0){linea.style.width='0';return answer()}
+linea.style.width=Math.min(100,resta/120)+'%';linea.style.background=resta<4000?'#ff5a4a':'#35e07a'},100)}
+inicio();
+</script>
+</body>
+</html>
